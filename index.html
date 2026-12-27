@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
+<script>function safeReplace(a,b,u){try{history.replaceState(a,b,u)}catch(e){}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="دليل المناشير والقرارات والمراسيم الوزارية — مركز التوجيه المدرسي والمهني لولاية المغير. بحث فوري، تصفية متقدمة، مفضلة، ملاحظات شخصية، وعارض صفحات احترافي يعمل دون إنترنت.">
@@ -2330,7 +2331,7 @@ function resetFilters() {
 function renderHome() {
   state.cur = null;
   document.body.classList.remove('reading', 'focus-mode');
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) safeReplace(null, '', location.pathname + location.search);
   renderList();
 
   const wrap = el('div', 'home');
@@ -2559,7 +2560,7 @@ function showDoc(d, opts = {}) {
   store.recent = [d.uid, ...store.recent.filter(u => u !== d.uid)].slice(0, 10);
   saveStore();
 
-  history.replaceState(null, '', '#doc=' + encodeURIComponent(d.p));
+  safeReplace(null, '', '#doc=' + encodeURIComponent(d.p));
 
   document.body.classList.add('reading');
   renderList();
@@ -3322,5 +3323,7 @@ if (hashMatch) {
   renderHome();
 }
 </script>
+<style>body.imgs-ok .folder-tip:not(.linked),body.imgs-ok #folderBtn{display:none!important}</style>
+<script>(function(){var i=new Image();i.onload=function(){document.body.classList.add('imgs-ok')};i.src='chm/doc_files/image001.jpg'})();</script>
 </body>
 </html>
