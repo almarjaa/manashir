@@ -4,9 +4,9 @@
 <script>function safeReplace(a,b,u){try{history.replaceState(a,b,u)}catch(e){}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="دليل المناشير والقرارات والمراسيم الوزارية — مركز التوجيه المدرسي والمهني لولاية المغير. بحث فوري، تصفية متقدمة، مفضلة، ملاحظات شخصية، وعارض صفحات احترافي يعمل دون إنترنت.">
+<meta name="description" content="دليل المناشير والقرارات والمراسيم الوزارية — تطوير مدونة توجيه وإرشاد. بحث فوري، تصفية متقدمة، مفضلة، ملاحظات شخصية، وعارض صفحات احترافي يعمل دون إنترنت.">
 <meta name="theme-color" content="#10243d">
-<title>دليل المناشير الوزارية — مركز التوجيه المدرسي والمهني لولاية المغير</title>
+<title>دليل المناشير الوزارية — توجيه وإرشاد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1574,7 +1574,7 @@ dialog::backdrop{
     </div>
     <div class="brand-text">
       <h1>دليل المناشير الوزارية</h1>
-      <p>مركز التوجيه المدرسي والمهني لولاية المغير</p>
+      <p>تطوير: م. محمد، مدونة توجيه وإرشاد</p>
     </div>
   </button>
 
@@ -1682,20 +1682,20 @@ dialog::backdrop{
   <div class="dlg-body">
     <div class="credit-grid">
       <div class="credit-item">
-        <strong>إشراف</strong>
-        مدير المركز: بن الطاهر عماد
+        <strong>تصميم الأداة وتطويرها</strong>
+        م. محمد، صاحب مدونة توجيه وإرشاد
+      </div>
+      <div class="credit-item">
+        <strong>مصدر المادة</strong>
+        دليل المناشير الوزارية (النسخة 1.0)، مركز التوجيه المدرسي والمهني لولاية المغير، بإشراف مدير المركز بن الطاهر عماد
       </div>
       <div class="credit-item">
         <strong>تجميع وتصنيف وترتيب المناشير</strong>
         مستشارات التوجيه: عثماني وردة، صالحي ليلى، جعفور حليمة، قواسم جميلة، بن عمر سليمة، مرزوق مسعودة، جريبيع جميلة، منصوري ياسمينة، جريبيع ربيحة
       </div>
       <div class="credit-item">
-        <strong>تصميم وإنجاز الدليل</strong>
+        <strong>إنجاز النسخة 1.0</strong>
         عون الإدارة: زواينية رشيد
-      </div>
-      <div class="credit-item">
-        <strong>الإخراج في الصيغة السابقة</strong>
-        م. محمد، صاحب مدونة توجيه وإرشاد
       </div>
     </div>
 
@@ -2296,7 +2296,7 @@ function renderList() {
       n.title = 'تحتوي على ملاحظة شخصية';
       inds.append(n);
     }
-    inds.append(el('span', 'num', `${d.pageCount} ص`));
+    inds.append(el('span', 'num', d.pdf ? 'PDF' : `${d.pageCount} ص`));
 
     foot.append(secsWrap, inds);
     card.append(top, titleEl, foot);
@@ -2448,7 +2448,7 @@ function buildMiniList(docs) {
     sub.append(
       el('span', 'type-badge ' + d.typeBadge, d.label),
       el('span', 'num', d.dt),
-      el('span', 'num', `${d.pageCount} ص`)
+      el('span', 'num', d.pdf ? 'PDF' : `${d.pageCount} ص`)
     );
     main.append(sub);
     b.append(main);
@@ -2551,6 +2551,7 @@ function closeMoreMenus() {
 }
 
 function showDoc(d, opts = {}) {
+  if (d.pdf) { if (!window.open(d.pdf, '_blank')) location.href = d.pdf; return; }
   state.cur = d;
   state.curPage = 0;
   state.rotation = 0;
@@ -3322,6 +3323,32 @@ if (hashMatch) {
 } else {
   renderHome();
 }
+
+// ========== منشورات مضافة من مجلد new ==========
+function addNewDocs(names) {
+  let added = 0;
+  names.filter(n => /\.pdf$/i.test(n)).forEach(file => {
+    const m = file.replace(/\.pdf$/i, '').match(/^\s*([^\s]+(?:-\d+)?)\s+-\s+(\d{4}-\d\d-\d\d)\s+-\s+(.+?)\s+-\s+(.+?)\s*$/);
+    if (ALL_ENTRIES.some(e => e.id === 'new/' + file)) return;
+    const raw = m ? `المنشور رقم ${m[1]} المؤرخ في ${m[2].replace(/-/g, '/')}: ${m[4]}` : file.replace(/\.pdf$/i, '');
+    const wanted = m ? norm(m[3].replace(/^باب\s+/, '')) : '';
+    const sec = SECTIONS.find(s => wanted && norm(s.replace(/^باب\s+/, '')) === wanted) || 'باب منشورات جديدة';
+    const meta = parseMeta(raw);
+    const entry = { id: 'new/' + file, uid: 'new|' + file, idx: ALL_ENTRIES.length, rawTitle: raw, s: sec, sections: [sec], p: 'new/' + file, i: [], pageCount: 0,
+      pdf: 'https://almarjaa.github.io/manashir/new/' + encodeURIComponent(file), ...meta, key: 'new|' + file, searchBlob: norm(`${meta.t} ${sec}`) };
+    ALL_ENTRIES.push(entry); UNIQUE_DOCS.push(entry); UNIQUE_MAP.set(entry.uid, entry);
+    if (!SECTIONS.includes(sec)) SECTIONS.push(sec);
+    if (entry.year && !YEARS.includes(entry.year)) { YEARS.push(entry.year); YEARS.sort().reverse(); $('yearFilter').add(new Option(entry.year, entry.year), YEARS.indexOf(entry.year) + 1); }
+    added++;
+  });
+  if (added) { renderSidebar(); renderList(); if (!state.cur) renderHome(); }
+}
+const NEW_KEY = 'manashir_new_files';
+try { addNewDocs(JSON.parse(localStorage.getItem(NEW_KEY)) || []); } catch {}
+fetch('https://api.github.com/repos/almarjaa/manashir/contents/new')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(list => { const names = list.map(f => f.name); try { localStorage.setItem(NEW_KEY, JSON.stringify(names)); } catch {} addNewDocs(names); })
+  .catch(() => {});
 </script>
 <style>body.imgs-ok .folder-tip:not(.linked),body.imgs-ok #folderBtn{display:none!important}</style>
 <script>(function(){var i=new Image();i.onload=function(){document.body.classList.add('imgs-ok')};i.src='chm/doc_files/image001.jpg'})();</script>
