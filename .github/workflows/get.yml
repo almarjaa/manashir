@@ -1,0 +1,22 @@
+name: get
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y unrar
+          page=$(curl -sL -A "Mozilla/5.0" "https://www.mediafire.com/file/uq4467bubh3znoq/file")
+          url=$(echo "$page" | grep -oP 'https://download[0-9]+\.mediafire\.com/[^"]+' | head -1)
+          if [ -z "$url" ]; then
+            url=$(echo "$page" | grep -oP 'data-scrambled-url="\K[^"]+' | head -1 | base64 -d)
+          fi
+          curl -L -A "Mozilla/5.0" -o /tmp/a.rar "$url"
+          mkdir /tmp/x && unrar x -p- /tmp/a.rar /tmp/x/
+          (cd /tmp/x && find . -type f -printf '%s\t%p\n') > liste.txt
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add liste.txt && git commit -m liste && git push
