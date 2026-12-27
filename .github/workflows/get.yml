@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update && sudo apt-get install -y unrar
+          sudo apt-get update && sudo apt-get install -y unrar p7zip-full
           page=$(curl -sL -A "Mozilla/5.0" "https://www.mediafire.com/file/uq4467bubh3znoq/file")
           url=$(echo "$page" | grep -oP 'https://download[0-9]+\.mediafire\.com/[^"]+' | head -1)
           if [ -z "$url" ]; then
@@ -16,7 +16,13 @@ jobs:
           fi
           curl -L -A "Mozilla/5.0" -o /tmp/a.rar "$url"
           mkdir /tmp/x && unrar x -p- /tmp/a.rar /tmp/x/
-          (cd /tmp/x && find . -type f -printf '%s\t%p\n') > liste.txt
+          rm -rf chm && mkdir chm
+          7z x "$(find /tmp/x -iname '*.chm' | head -1)" -ochm
+          find /tmp/x -iname '*.png' -exec cp {} steps.png \;
+          find chm -type f -size +95M -delete
+          du -sh chm
+          (cd chm && find . -type f -printf '%s\t%p\n') > liste.txt
           git config user.name bot
           git config user.email bot@users.noreply.github.com
-          git add liste.txt && git commit -m liste && git push
+          git add -A chm liste.txt steps.png
+          git commit -m extract && git push
